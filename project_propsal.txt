@@ -1,0 +1,53 @@
+CS543 Project Proposal
+Date: October 24, 2025
+
+List of Group Members: Dhanush Suresh(dsuresh3), Sai Kuchibatla(saik2)
+
+
+All-Weather Vision: Removing Haze from Images Using Deep Learning
+
+Project Description and Goals:
+Computer vision systems, like those in self-driving cars or outdoor security cameras, can fail in bad weather. Haze and fog reduce visibility, making it hard for these systems to see obstacles, read signs, or track objects. Our project aims to tackle this problem by building a program that can automatically remove haze from a single image.
+
+The main challenge in this area has always been data. To teach a computer how to remove haze, you need lots of examples of hazy pictures and their perfectly clear counterparts. This is almost impossible to get in the real world. Most researchers have used computer-generated, synthetic fog, but models trained on this fake data don't work well on real photos.
+
+We propose to use a unique pair of datasets called I-HAZE (for indoor scenes) and O-HAZE (for outdoor scenes). What makes these special is that the haze is real, it was created in a controlled setting using a professional haze machine. This gives us perfectly matched pairs of hazy and clear images that are far more realistic than anything computer-generated. Because these datasets are publicly available and not too large, we can focus our time on building the model instead of worrying about data collection.   
+
+Our technical approach will be to build a deep learning model based on the U-Net architecture. This type of network is very effective for image-to-image tasks. It works by first shrinking the image down to understand the overall context of the haze, and then building it back up to reconstruct a clean image. It uses special "skip connections" that help carry fine details from the original image to the final output, which is crucial for making the result look sharp and realistic.   
+
+Minimum Goal: Successfully implement a U-Net model and train it on the I-HAZE (indoor) dataset. We will evaluate its performance by measuring how closely the cleaned-up images match the original clear photos.
+
+Maximum Goal: After achieving our minimum goal, we will train a separate model on the O-HAZE (outdoor) dataset to compare its performance against the indoor model. We will analyze the different challenges posed by each environment. If time permits, we will experiment with different loss functions to see if we can improve the visual quality of the results.
+
+Member Roles: We will divide the project into two main components to ensure a clear workflow:
+
+Dhanush(Data & Evaluation): This role will be responsible for downloading, organizing, and writing the code to load the I-HAZE and O-HAZE datasets. This student will also implement the evaluation metrics (PSNR and SSIM) and write the scripts to test our model's performance and generate the final result images.
+
+Sai (Model & Training): This role will focus on implementing the U-Net architecture in PyTorch. This student will be responsible for writing the training code, running the experiments, tuning the model's parameters (like learning rate), and logging the results from our training runs.
+
+Both members will collaborate on analyzing the results and writing the final report.
+
+Resources
+
+Data: We will use the publicly available I-HAZE and O-HAZE datasets. These were used in the NTIRE 2018 image dehazing challenge and are well-regarded in the research community. They are small enough to be managed easily on a personal computer.   
+
+Implementation Platform: We will use Python with the PyTorch deep learning library. We have access to the NCSA cluster with NVIDIA GPUs, which will be sufficient for training on these datasets.
+
+Code: We plan to implement the U-Net model ourselves, but we will refer to well-documented open-source implementations as a guide to ensure our architecture is correct.
+
+Reservations:
+Our primary concern is the small size of the training datasets (I-HAZE has 25 training images, O-HAZE has 35). With so few examples, there is a risk that our model might simply "memorize" the training images instead of learning a general way to remove haze. This is known as overfitting. We plan to mitigate this by keeping our model relatively simple and possibly using data augmentation (like flipping or rotating the images) if needed.
+
+Another potential challenge is the time it takes to tune the model. Finding the right settings to produce visually pleasing results can involve a lot of trial and error, so we will need to manage our time effectively.
+
+ Relationship to Our Background Both of us have a solid foundation in Python programming and have completed courses in machine learning and deep learning. We have a good theoretical understanding of how neural networks work but have less practical experience in implementing a complete deep learning project from scratch for a computer vision task.
+
+This project is an ideal next step for us. It allows us to apply concepts we are familiar with to a challenging, real-world problem. We are already comfortable with the basics of PyTorch, but this project will be a great opportunity to deepen our knowledge of building and training image-to-image models like the U-Net. The problem of image dehazing is new to us, which aligns with the course goal of trying new techniques. We believe the project is complex enough for an advanced course but is also well-defined and scoped, making it achievable for a two-person team with our background.
+
+References
+
+ Ancuti, C., Ancuti, C. O., Timofte, R., & De Vleeschouwer, C. (2018). I-HAZE: a dehazing benchmark with real hazy and haze-free indoor images. In Advanced Concepts for Intelligent Vision Systems (ACIVS).   
+
+ Ancuti, C. O., Ancuti, C., Timofte, R., & De Vleeschouwer, C. (2018). O-HAZE: a dehazing benchmark with real hazy and haze-free outdoor images. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition Workshops (CVPRW).   
+
+ Ronneberger, O., Fischer, P., & Brox, T. (2015). U-Net: Convolutional Networks for Biomedical Image Segmentation. In International Conference on Medical image computing and computer-assisted intervention (MICCAI).  

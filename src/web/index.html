@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Video Dehazing | Maritime & Aviation Safety</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🌊</div>
+                    <div>
+                        <h1>ClearVision AI</h1>
+                        <p class="subtitle">Real-Time Video Dehazing for Maritime & Aviation Safety</p>
+                    </div>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Status</div>
+                        <div class="stat-value" id="status">
+                            <span class="status-indicator"></span>
+                            <span id="status-text">Initializing...</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">GPU</div>
+                        <div class="stat-value" id="gpu-status">Checking...</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Control Panel -->
+            <section class="control-panel">
+                <h2>🎛️ Processing Controls</h2>
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('upload')">📁 Upload Video</button>
+                    <button class="tab-btn" onclick="switchTab('stream')">🎬 Stream File</button>
+                    <button class="tab-btn" onclick="switchTab('webcam')">📹 Live Webcam</button>
+                </div>
+
+                <!-- Upload Tab -->
+                <div id="upload-tab" class="tab-content active">
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="video-upload" accept="video/*" hidden>
+                        <div class="upload-icon">📤</div>
+                        <h3>Drop video file here or click to browse</h3>
+                        <p>Supports MP4, AVI, MOV formats</p>
+                        <button class="btn btn-primary" onclick="document.getElementById('video-upload').click()">
+                            Select Video File
+                        </button>
+                    </div>
+
+                    <div class="settings-group">
+                        <label>
+                            <span>Batch Size:</span>
+                            <input type="range" id="batch-size" min="1" max="16" value="4" step="1">
+                            <span id="batch-size-value">4</span>
+                        </label>
+                        <label>
+                            <span>Max Frames (0 = all):</span>
+                            <input type="number" id="max-frames" min="0" value="0" step="30">
+                        </label>
+                    </div>
+
+                    <button class="btn btn-success btn-large" id="process-btn" disabled>
+                        ⚡ Process Video
+                    </button>
+                </div>
+
+                <!-- Stream File Tab -->
+                <div id="stream-tab" class="tab-content">
+                    <div class="upload-zone" id="stream-upload-zone">
+                        <input type="file" id="stream-video-upload" accept="video/*" hidden>
+                        <div class="upload-icon">🎬</div>
+                        <h3>Select video to stream</h3>
+                        <p>Real-time frame-by-frame processing</p>
+                        <button class="btn btn-primary"
+                            onclick="document.getElementById('stream-video-upload').click()">
+                            Select Video File
+                        </button>
+                    </div>
+
+                    <div class="settings-group">
+                        <label>
+                            <span>Playback Speed:</span>
+                            <input type="range" id="stream-speed" min="0.25" max="2" value="1" step="0.25">
+                            <span id="stream-speed-value">1.0x</span>
+                        </label>
+                        <label>
+                            <span>Frame Skip (0 = none):</span>
+                            <input type="number" id="frame-skip" min="0" max="10" value="0">
+                        </label>
+                    </div>
+
+                    <div class="webcam-controls">
+                        <button class="btn btn-success btn-large" id="start-stream-btn" disabled>
+                            ▶️ Start Streaming
+                        </button>
+                        <button class="btn btn-danger btn-large" id="stop-stream-btn" style="display: none;">
+                            ⏹️ Stop
+                        </button>
+                    </div>
+                    <p class="info-text">
+                        Stream video files for real-time dehaze preview.
+                        Perfect for testing without needing a webcam!
+                    </p>
+                </div>
+
+                <!-- Webcam Tab -->
+                <div id="webcam-tab" class="tab-content">
+                    <div class="webcam-controls">
+                        <button class="btn btn-success btn-large" id="start-webcam-btn">
+                            🎥 Start Webcam Dehazing
+                        </button>
+                        <button class="btn btn-danger btn-large" id="stop-webcam-btn" style="display: none;">
+                            ⏹️ Stop
+                        </button>
+                    </div>
+                    <p class="info-text">
+                        Enable your webcam to see real-time dehazing in action.
+                        Perfect for testing the pipeline's low-latency performance.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Video Preview Section -->
+            <section class="preview-section">
+                <h2>🎬 Video Preview</h2>
+
+                <div class="video-container">
+                    <div class="video-panel">
+                        <h3>Original (Hazy)</h3>
+                        <video id="original-video" class="video-player" controls>
+                            <source src="" type="video/mp4">
+                        </video>
+                        <canvas id="webcam-input" style="display: none;"></canvas>
+                    </div>
+
+                    <div class="comparison-arrow">→</div>
+
+                    <div class="video-panel">
+                        <h3>Dehazed (AI Enhanced)</h3>
+                        <video id="dehazed-video" class="video-player" controls>
+                            <source src="" type="video/mp4">
+                        </video>
+                        <canvas id="webcam-output" style="display: none;"></canvas>
+                    </div>
+                </div>
+
+                <div class="progress-container" id="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p id="progress-text">Processing: 0%</p>
+                </div>
+
+                <button class="btn btn-primary" id="download-btn" style="display: none;">
+                    💾 Download Dehazed Video
+                </button>
+            </section>
+
+            <!-- Metrics Dashboard -->
+            <section class="metrics-section">
+                <h2>📊 Performance Metrics</h2>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon">⚡</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Processing Speed</div>
+                            <div class="metric-value" id="metric-fps">-- FPS</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon">⏱️</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Average Latency</div>
+                            <div class="metric-value" id="metric-latency">-- ms</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon">🎞️</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Frames Processed</div>
+                            <div class="metric-value" id="metric-frames">0</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon">⏰</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Total Time</div>
+                            <div class="metric-value" id="metric-time">0.0 s</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="latency-chart"></canvas>
+                </div>
+            </section>
+
+            <!-- Use Cases Section -->
+            <section class="use-cases-section">
+                <h2>🌐 Real-World Applications</h2>
+
+                <div class="use-cases-grid">
+                    <div class="use-case-card">
+                        <div class="use-case-icon">🚢</div>
+                        <h3>Maritime Navigation</h3>
+                        <p>Harbor surveillance and autonomous vessel guidance in foggy conditions</p>
+                    </div>
+
+                    <div class="use-case-card">
+                        <div class="use-case-icon">✈️</div>
+                        <h3>Aviation Safety</h3>
+                        <p>Enhanced runway visibility for aircraft landing guidance systems</p>
+                    </div>
+
+                    <div class="use-case-card">
+                        <div class="use-case-icon">🏗️</div>
+                        <h3>Port Security</h3>
+                        <p>24/7 monitoring with improved visibility in adverse weather</p>
+                    </div>
+
+                    <div class="use-case-card">
+                        <div class="use-case-icon">🤖</div>
+                        <h3>Autonomous Systems</h3>
+                        <p>Vision enhancement for self-driving vehicles and drones</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with ❤️ for Computer Vision & MLOps Excellence</p>
+            <p class="tech-stack">
+                PyTorch • ONNX Runtime • FastAPI • U-Net • Real-Time Processing
+            </p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

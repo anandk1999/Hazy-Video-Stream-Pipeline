@@ -1,0 +1,33 @@
+# Default configuration for video dehazing pipeline
+
+# Model settings
+model:
+  path: "models/unet_dehazing.onnx"
+  input_size: [256, 256]
+  use_gpu: true
+  warmup_iterations: 10
+
+# Pipeline settings
+pipeline:
+  batch_size: 4
+  queue_size: 32
+  target_fps: null  # null = match input FPS
+
+# API server settings
+server:
+  host: "0.0.0.0"
+  port: 8000
+  reload: false
+  workers: 1
+
+# Processing settings  
+processing:
+  max_resolution: [1920, 1080]
+  jpeg_quality: 85
+  video_codec: "mp4v"
+
+# Monitoring settings
+monitoring:
+  enable_prometheus: true
+  metrics_port: 9090
+  log_level: "INFO"

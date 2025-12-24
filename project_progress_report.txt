@@ -1,0 +1,127 @@
+CS543 Final Project Progress Report
+List of Group Members: Dhanush Suresh(dsuresh3), Sai Kuchibatla(saik2)
+All-Weather Vision: Removing Haze from Images Using Deep Learning
+1. Updated Project Definition and Goals
+Changes and Expansions
+Since the proposal, we have expanded both our datasets and model scope to improve robustness and generalization. While I-HAZE (25 images) and O-HAZE (35 images) provide high-quality real-world haze data, they are too small to train a large model effectively.
+ To address this, we incorporated several additional public datasets from Kaggle:
+Dense-Haze NTIRE 2019
+BeDDE (Benchmark for Dehazing Dense Environments)
+SOTS (Synthetic Outdoor Training Set)
+NH-Haze (Non-Homogeneous Haze Benchmark)
+Combined, these datasets provide over 14,000 hazy–clear image pairs, enabling our model to learn from both synthetic and real-world haze conditions. Kaggle Dataset Source
+Current Objective
+Our updated goal is to:
+Build a robust, data-driven image dehazing model that generalizes to multiple haze conditions.
+Compare the performance of our custom U-Net to pretrained encoder U-Nets (e.g., ResNet34, MobileNetV2, and MiT-based U-Nets from Segmentation Models PyTorch).
+Evaluate results quantitatively (PSNR, SSIM) and qualitatively (visual clarity and edge preservation).
+2. Team Roles and Collaboration Strategy
+Sai Kuchibhatla (Model & Training)
+Designed and implemented the U-Net architecture in PyTorch from scratch.
+Developed and optimized the training pipeline (mixed precision, checkpointing, data loading).
+Responsible for future integration of pretrained encoders and parameter tuning.
+Dhanush Suresh (Data & Evaluation)
+Wrote preprocessing scripts to parse multiple Kaggle CSV datasets and organize images into a unified format (train/val/test).
+Implemented evaluation metrics (PSNR, SSIM) and visualization tools to monitor training progress.
+Will handle final model evaluation and result visualization.
+Collaboration
+Version Control: All code is maintained on a shared GitHub repository.
+Compute Resources: We use JupyterLab on NCSA GPU nodes for training.
+Meetings: We meet twice weekly to discuss experimental results and coordinate code integration.
+Communication Tools: Slack and Google Drive for checkpoints, logs, and data sharing.
+3. Proposed Approach
+We are using a U-Net-based encoder–decoder model for single-image dehazing. The model learns a direct mapping from hazy input to clear output.
+3.1 Model Architecture (Current and Planned)
+Current:
+A vanilla U-Net built from scratch, consisting of:
+Encoder with 4 downsampling blocks (DoubleConv + MaxPool)
+Bottleneck layer (1024 features)
+Decoder with symmetric upsampling and skip connections
+Output: 3-channel RGB clear image
+Planned Enhancements:
+Integrate pretrained encoders (ResNet34, MobileNetV2, MiT-B3) using the Segmentation Models PyTorch (SMP) library.
+Replace L1 loss with a hybrid loss combining:
+L1 Loss (pixel-level accuracy)
+SSIM Loss (structural similarity)
+Perceptual Loss (using VGG16 feature maps)
+3.2 Training Pipeline
+Data Preprocessing
+Read all dataset CSVs (train, val, test) from Kaggle.
+Clean paths, rename files to avoid collisions, and stored in train, test, val folders
+Split approximately 90% train, 2% validation, 8% test.
+Training Configuration
+Optimizer: Adam (learning rate 1e-4)
+Loss: L1 loss (current baseline)
+Batch size: 8
+Image size: 256×256
+Mixed precision training for faster convergence
+Checkpointing best models automatically every epoch
+Evaluation
+Metrics: PSNR and SSIM via torchmetrics.
+Validation after each epoch, test after training completion.
+
+
+Implementation Reference
+U-Net: Ronneberger et al., 2015
+Pretrained SMP Encoders: Segmentation Models PyTorch
+Datasets: I-HAZE, O-HAZE, Kaggle Combined Dataset
+4. Data Description
+Our dataset currently contains ~14,000 training pairs, 20 validation pairs, and 520 test pairs.
+I-HAZE, Real Indoor, 25 images, NTIRE 2018
+O-HAZE, Real Outdoor, 35 images, NTIRE 2018
+Dense-Haze, Real Outdoor, 55 images, NTIRE 2019
+NH-Haze, Real Non-Uniform, 55 images, NTIRE 2020
+SOTS, Synthetic Haze Data, 12,000+, RESIDE Dataset
+BeDDE, Real Dense Haze Data, 1000+, Kaggle Dataset
+Examples (hazy → clear)
+
+
+
+
+5. Initial Results
+We have fully implemented our preprocessing pipeline and trained the vanilla U-Net on the merged dataset. Training was performed for 12 epochs on an NVIDIA A100 GPU with mixed precision.
+Preliminary Metrics
+Epoch
+Train Loss
+Val Loss
+PSNR
+SSIM
+4
+0.172
+0.191
+12.294
+0.352
+8
+0.165
+0.174
+12.732
+0.361
+12
+0.161
+0.175
+12.842
+0.356
+
+
+Observations
+The vanilla U-Net can learn global haze removal patterns but struggles with restoring fine textures and sharp edges. 
+The validation PSNR plateaus early despite decreasing loss, indicating limited perceptual improvement. 
+Outputs show visible blurring and muted contrast, especially in dense haze regions. We expect significant improvement after introducing pretrained encoders, perceptual loss components, and parameter tuning.
+(images: hazy input → predicted clear → ground truth)
+6. Current Reservations and Next Steps
+Reservations
+Model Capacity: The baseline U-Net may be too shallow to capture complex haze variations.
+Loss Function: L1 loss is not perceptually optimal; combining SSIM and VGG-based perceptual loss is necessary.
+Compute Time: Full dataset training (14k pairs) is compute-heavy, requiring multi-GPU training or selective sampling.
+Next Steps
+Integrate pretrained encoder U-Net (MobileNetV2, ResNet34).
+Implement perceptual + SSIM hybrid loss.
+Conduct quantitative and qualitative comparison between models.
+Generate a visual gallery for final report submission.
+References
+Ronneberger, O. et al. (2015). U-Net: Convolutional Networks for Biomedical Image Segmentation.
+Ancuti, C. et al. (2018). I-HAZE and O-HAZE Datasets. NTIRE 2018 Challenge.
+Ancuti, C. et al. (2019). Dense-Haze: A Benchmark for Dense Haze Removal.
+Li, B. et al. (2018). RESIDE: A Benchmark for Single Image Dehazing.
+Segmentation Models PyTorch – GitHub Repository
+Kaggle Dehazing Dataset – https://www.kaggle.com/datasets/hemanthhari/dehazing-dataset-thesis
